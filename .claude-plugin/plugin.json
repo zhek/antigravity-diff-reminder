@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "antigravity-diff-reminder",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "displayName": "Antigravity Diff Reminder",
   "description": "Claude Code-style file change reminders for Google Antigravity: detects manual edits (including external paths) and injects line-numbered diffs into context, so you never have to tell the agent to re-read modified files.",
   "author": {
