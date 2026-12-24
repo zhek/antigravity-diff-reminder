@@ -1,0 +1,40 @@
+{
+  "name": "antigravity-diff-reminder",
+  "version": "0.0.0",
+  "description": "Claude Code-style file change reminders for Google Antigravity: detects manual edits (including external paths) and injects line-numbered diffs into context, so you never have to tell the agent to re-read modified files.",
+  "license": "MIT",
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "claude-code",
+    "system-reminder",
+    "file-watcher",
+    "diff",
+    "ai-agent"
+  ],
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhek/antigravity-diff-reminder.git"
+  },
+  "homepage": "https://github.com/zhek/antigravity-diff-reminder#readme",
+  "bugs": {
+    "url": "https://github.com/zhek/antigravity-diff-reminder/issues"
+  },
+  "files": [
+    "hooks.json",
+    "plugin.json",
+    ".claude-plugin/",
+    "hooks/",
+    "scripts/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
