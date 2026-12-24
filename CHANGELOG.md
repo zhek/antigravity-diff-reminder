@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [1.0.0] — 2026-12-24
 
 ### Added
 
@@ -14,3 +14,5 @@
 - Agent Plugins 1.1.0 plugin layout (`plugin.json` and `hooks.json`) loaded
   directly by `agy`, with support for the local `read_file`, `write_file` and
   `edit_file` tools and their `Path` argument.
+
+[1.0.0]: https://github.com/zhek/antigravity-diff-reminder/releases/tag/v1.0.0
