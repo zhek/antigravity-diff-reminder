@@ -17,10 +17,10 @@
 
 ### Verification
 
+- [ ] `node --test` passes.
 - [ ] `bun test` passes.
-- [ ] `bunx tsc --noEmit` passes.
-- [ ] `agy plugin validate --strict .` passes once the manifest exists.
-- [ ] If entrypoints or the published package changed, the packed tarball is verified: `npm pack`, extract it into a temporary directory, run `agy plugin validate --strict <extracted-dir>`, install it with `agy plugin install <extracted-dir>`, start Antigravity (or `agy`), and confirm the plugin loads and the new behaviour works; `bun test` only loads repo sources and does not catch files missing from the package.
+- [ ] `agy plugin validate .` passes (expected multi-tool warnings for `AGENTS.md` and `hooks/hooks.json` are allowed).
+- [ ] If entrypoints or the published package changed, the packed tarball is verified: `npm pack`, extract it into a temporary directory, run `agy plugin validate <extracted-dir>`, install it with `agy plugin install <extracted-dir>`, start Antigravity (or `agy`), and confirm the plugin loads and the new behaviour works; `bun test` only loads repo sources and does not catch files missing from the package.
 
 ### Documentation and changelog
 
