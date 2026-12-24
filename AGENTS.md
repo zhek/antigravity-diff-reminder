@@ -33,7 +33,7 @@ The runtime is Node.js ESM with no third-party dependencies. Tests use `node:tes
 Local Antigravity testing:
 
 ```bash
-agy plugin validate --strict .  # validate plugin.json, hooks, MCP, components
+agy plugin validate .           # validate plugin.json, hooks, MCP, components (strict fails on expected multi-tool warnings)
 agy plugin install .            # copy this checkout into the local Antigravity profile
 agy plugin list                 # inspect installed plugins
 agy plugin uninstall antigravity-diff-reminder
@@ -41,7 +41,7 @@ agy plugin uninstall antigravity-diff-reminder
 
 `agy plugin install .` copies the plugin into `~/.gemini/config/plugins/<name>/` (read-only, replaced on reinstall), so edits in this checkout are not live: reinstall after changing code, manifest, options, or hooks, then start a new conversation or restart Antigravity. The local `agy` CLI loads the root `plugin.json` and root `hooks.json`; `agy plugin validate .` reports only warnings for the retained `hooks/hooks.json` and root `AGENTS.md`, while installation lists all four hooks (`PreToolUse`, `PostToolUse`, `Stop`, `UserPromptSubmit`). `/plugin` manages installed plugins in the Antigravity CLI; **Plugins > Installed** does the same in the App. Manual workspace plugins live in `.agents/plugins/`, global ones in `~/.gemini/config/plugins/`, and workspace `hooks.json` is in `.agents/hooks.json` (blocked in Restricted Mode until the workspace is trusted). `/hooks` shows active hooks.
 
-Before a release, verify the packed tarball, not only the sources: `npm pack`, extract it into a temporary directory, run `agy plugin validate --strict <extracted-dir>`, install that directory with `agy plugin install <extracted-dir>`, start Antigravity (or `agy`), and confirm the plugin loads and its entrypoint works. `bun test` loads sources from the repo and does not catch runtime files omitted from the npm package by `files` or `.npmignore`.
+Before a release, verify the packed tarball, not only the sources: `npm pack`, extract it into a temporary directory, run `agy plugin validate <extracted-dir>`, install that directory with `agy plugin install <extracted-dir>`, start Antigravity (or `agy`), and confirm the plugin loads and its entrypoint works. `bun test` loads sources from the repo and does not catch runtime files omitted from the npm package by `files` or `.npmignore`. A packed tarball may still report the expected warning for the retained `hooks/hooks.json`; `agy plugin validate` without `--strict` accepts it.
 
 ## Plugin structure that matters
 
@@ -78,5 +78,5 @@ Rules:
 - Official Antigravity documentation: `https://antigravity.google/docs/`.
 - Relevant pages: `https://antigravity.google/docs/build-plugins/`, `https://antigravity.google/docs/plugins/`, `https://antigravity.google/docs/hooks/`, `https://antigravity.google/docs/skills/`, `https://antigravity.google/docs/mcp/`, `https://antigravity.google/docs/rules/`, `https://antigravity.google/docs/marketplace/`.
 - Manifest schemas: `https://antigravity.google/schemas/v1/plugin.json` for native plugins; `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json` and `https://agent-plugins.org/schemas/1.1.0/plugin.schema.json` for portable packages.
-- When filling out `README.md`, start with `# antigravity-diff-reminder` exactly — the package name, no brand and no emoji — followed by one sentence: what the plugin adds and where. It is the only user-facing document.
+- When filling out `README.md`, start with `# Antigravity Diff Reminder` exactly — followed by one sentence: what the plugin adds and where. It is the only user-facing document.
 - `README.md` is published on npm, so every link and image is a full `https://…` URL, including the license.
