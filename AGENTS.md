@@ -1,15 +1,15 @@
 # AGENTS.md
 
-`antigravity-diff-reminder` — a Google Antigravity plugin (TypeScript, Bun for tests, npm for distribution).
+`antigravity-diff-reminder` — a Google Antigravity plugin (Node.js ESM, `node:test`, npm for distribution).
 
-Repo is greenfield: only `README.md` exists; `package.json`, the plugin manifest, source, tests, and lockfile are not committed yet. Environment setup is in progress. Do not assume paths or scripts exist; verify before referencing them. The expected stack is TypeScript, Bun for tests, and npm for distribution — confirm against `package.json` once it lands.
+The repository ships a root `plugin.json` manifest and root `hooks.json` in the Agent Plugins 1.1.0 format loaded directly by `agy`, plus `.claude-plugin/plugin.json` and `hooks/hooks.json` kept for the TZ/Claude-compatible layout. The dependency-free runtime is `scripts/watcher.mjs`. Tests use `node:test` and pass under both `node --test` and `bun test`.
 
 Identity is fixed: package, repository, and plugin name `antigravity-diff-reminder`. Do not rename it to variants such as `antigravity-ide-diff-reminder`. Antigravity plugin names are lowercase kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), and the plugin directory name is expected to match the manifest `name`.
 
 ## Non-negotiable rules
 
 - **All code must be covered by automated tests.** New functionality and bug fixes always get one — a bug-fix test must reproduce the original defect (fails before the fix, passes after). An implementation task without tests is not done.
-- **Definition of done.** `bun test` and `bunx tsc --noEmit` pass, new behaviour has a test, and a user-visible change updates `README.md` and `CHANGELOG.md` in the same commit. Documentation is part of the task, not a follow-up. A change with nothing for the user to notice — `chore`, `docs`, `refactor`, test work — does not touch `CHANGELOG.md`.
+- **Definition of done.** `node --test` and `bun test` pass, new behaviour has a test, and a user-visible change updates `README.md` and `CHANGELOG.md` in the same commit. Documentation is part of the task, not a follow-up. A change with nothing for the user to notice — `chore`, `docs`, `refactor`, test work — does not touch `CHANGELOG.md`.
 - **Everything is English.** Code, identifiers, file names, `README.md`, `CHANGELOG.md`. There is no `README.ru.md` and no `docs/` tree; `README.md` is the only user-facing document.
 - **README links are absolute.** `README.md` may be published on npm and rendered outside this tree, so every Markdown link and image in it MUST be a full `https://…` URL, including the license. A relative `LICENSE` link is broken there.
 - **Changelog first, versions later.** An ordinary PR never touches the version. A user-visible change is added to `CHANGELOG.md` under `## Unreleased` at the top of the file, under the same subheadings a released entry uses: `### Added`, `### Changed`, `### Fixed`, `### Removed`. Such a PR creates no `## [X.Y.Z]` heading, adds no release link, and leaves every version field alone. The `## Unreleased` section is created by the first PR with something to put in it.
@@ -20,16 +20,15 @@ Identity is fixed: package, repository, and plugin name `antigravity-diff-remind
 
 ## Commands
 
-These are the expected commands once setup lands; if `package.json` scripts differ, follow `package.json` and update this file.
+These commands apply to this repository:
 
 ```bash
-bun install                   # dependencies
-bun test                      # full suite
-bun test test/<name>.test.ts  # single file
-bunx tsc --noEmit             # typecheck
+node --test                        # full suite
+node --test test/watcher.test.mjs  # single file
+bun test                           # Bun runner over the same node:test suite
 ```
 
-The runner is **Bun**, not Node. Do not "fix" a failing test by switching runners.
+The runtime is Node.js ESM with no third-party dependencies. Tests use `node:test`, not a Bun-only test API.
 
 Local Antigravity testing:
 
@@ -40,13 +39,13 @@ agy plugin list                 # inspect installed plugins
 agy plugin uninstall antigravity-diff-reminder
 ```
 
-`agy plugin install .` copies the plugin into `~/.gemini/config/plugins/<name>/` (read-only, replaced on reinstall), so edits in this checkout are not live: reinstall after changing code, manifest, options, or hooks, then start a new conversation or restart Antigravity. `/plugin` manages installed plugins in the Antigravity CLI; **Plugins > Installed** does the same in the App. Manual workspace plugins live in `.agents/plugins/`, global ones in `~/.gemini/config/plugins/`, and workspace `hooks.json` is in `.agents/hooks.json` (blocked in Restricted Mode until the workspace is trusted). `/hooks` shows active hooks.
+`agy plugin install .` copies the plugin into `~/.gemini/config/plugins/<name>/` (read-only, replaced on reinstall), so edits in this checkout are not live: reinstall after changing code, manifest, options, or hooks, then start a new conversation or restart Antigravity. The local `agy` CLI loads the root `plugin.json` and root `hooks.json`; `agy plugin validate .` reports only warnings for the retained `hooks/hooks.json` and root `AGENTS.md`, while installation lists all four hooks (`PreToolUse`, `PostToolUse`, `Stop`, `UserPromptSubmit`). `/plugin` manages installed plugins in the Antigravity CLI; **Plugins > Installed** does the same in the App. Manual workspace plugins live in `.agents/plugins/`, global ones in `~/.gemini/config/plugins/`, and workspace `hooks.json` is in `.agents/hooks.json` (blocked in Restricted Mode until the workspace is trusted). `/hooks` shows active hooks.
 
 Before a release, verify the packed tarball, not only the sources: `npm pack`, extract it into a temporary directory, run `agy plugin validate --strict <extracted-dir>`, install that directory with `agy plugin install <extracted-dir>`, start Antigravity (or `agy`), and confirm the plugin loads and its entrypoint works. `bun test` loads sources from the repo and does not catch runtime files omitted from the npm package by `files` or `.npmignore`.
 
 ## Plugin structure that matters
 
-- **No manifest or plugin format is committed yet.** Decide and record which Antigravity plugin format this project uses before writing entrypoints: the native Antigravity plugin (`plugin.json` at the plugin root with `"$schema": "https://antigravity.google/schemas/v1/plugin.json"`, or `.antigravity-plugin/plugin.json` for a multi-provider repository that also ships `.claude-plugin/` or `.cursor-plugin/`), or a portable Agent Plugins package following `agent-plugins.org` 1.0.0 or 1.1.0 (`plugin.json` with the specification `$schema`, MCP servers in `mcp.json`, and portable `hooks.json` in 1.1.0). Portable 1.0.0 keeps skills and MCP; 1.1.0 adds portable hooks including `UserPromptSubmit`. Do not create two root manifests by accident or assume one format's features exist in another.
+- **Plugin format.** The active format loaded by local `agy` is Agent Plugins 1.1.0 at the plugin root: `plugin.json` with `"$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json"` and root `hooks.json` with `"$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json"`. Root hooks use `command`+`args` (no matcher) and invoke `node` with `${PLUGIN_ROOT}/scripts/watcher.mjs`, `--event <Event>`, and `--format agent-plugins`; that mode uses snake_case events (including `UserPromptSubmit`), returns `additional_context` or `{decision: "deny", reason}` on stdout, and treats empty stdout as no opinion. `Stop` fires after every turn there, so Agent Plugins mode keeps session state instead of deleting it on `Stop`. `.claude-plugin/plugin.json` and `hooks/hooks.json` (Claude-style matchers, default watcher format) are compatibility files for the TZ layout; `agy plugin validate` warns that `hooks/hooks.json` is not loaded, which is expected while both layouts are shipped.
 - **The native Antigravity manifest** is `plugin.json` (root; `.antigravity-plugin/plugin.json` takes precedence for multi-provider repositories). Its `name` is lowercase kebab-case and expected to match the plugin directory name; `version` must stay in sync with `package.json`. Strict validation and the Marketplace expect `name`, `displayName`, `description`, `version`, `logo`, `suggestedPrompts`, and `author`; include `$schema` for editor validation. The plugin package must include the manifest and every referenced runtime file — npm's `files` field and `.npmignore` can silently drop them.
 - **Antigravity lifecycle hooks** live in `<plugin-root>/hooks.json`; commands run with `<plugin-root>` as the working directory and receive one camelCase JSON event on stdin (`hookEventName`, `conversationId`, `rootConversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, `lastUserInput`, `cwd`; tool events add `toolCall`, `result`, `error`). Exit `0` and write a JSON response on stdout; nonzero exit, timeout, or invalid JSON fails open and is ignored. Default timeout is `30` seconds. Shell commands run through `sh` on macOS/Linux and `cmd.exe` on Windows, so use a cross-platform command such as `node ./scripts/hook.mjs` rather than a shell script path. Native events are `SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, and `Stop`; `PreToolUse` can return `decision` (`allow`, `deny`, `ask`, `force_ask`, `auto_approve`, `deny_unless_prior_grant`), `reason`, `overwrite` args, or `permissionOverrides`; `PostToolUse` can return `overwriteResult`; `PreInvocation`/`PostInvocation`/`SessionStart` use `injectSteps` (with `systemMessage`, `userMessage`, or `errorMessage`) and optional `terminationBehavior`; `Stop` returns `decision: "continue"` with `reason` and must check `continuationActive` to avoid loops. Native Antigravity hooks have no `UserPromptSubmit` event — prompt-time injection happens in `PreInvocation`. Portable 1.1.0 hooks use snake_case fields, a top-level `hooks` object, no `matcher`, and empty/whitespace stdout for no opinion (`{}` is not a no-opinion response there).
 - **Plugin path variables.** Installed plugins are unpacked read-only at `~/.gemini/config/plugins/<plugin-name>`; `${PLUGIN_ROOT}` resolves there, `${PLUGIN_DATA}` is a persistent writable data directory, and both are exported as `PLUGIN_ROOT`/`PLUGIN_DATA` to plugin MCP servers. Native `hooks.json` commands already start in `<plugin-root>`, so use relative paths such as `node ./scripts/hook.mjs` there; portable 1.1.0 hook `args` expand `${PLUGIN_ROOT}` and `${PLUGIN_DATA}` but `command` does not.
@@ -67,7 +66,7 @@ Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `chore`. Dependency bu
 
 Rules:
 
-- **`main` is always green** — all tests pass and `bunx tsc --noEmit` is clean.
+- **`main` is always green** — all tests pass and `node --test` is clean.
 - **One branch per unit of work**, branched from `main`: `feat/<slug>`, `fix/<slug>`, `chore/<slug>`.
 - **`feat:` and `fix:` carry their tests in the same commit** — the test ships with the code, not in a follow-up.
 - **Rule changes are `docs:` commits.** Editing `AGENTS.md` goes in a `docs:` commit, separate from implementation commits.

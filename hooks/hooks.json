@@ -1,0 +1,50 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "antigravity-diff-reminder-pre-tool-use",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/watcher.mjs\" --event PreToolUse"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "view_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "antigravity-diff-reminder-post-tool-use",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/watcher.mjs\" --event PostToolUse"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "antigravity-diff-reminder-user-prompt-submit",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/watcher.mjs\" --event UserPromptSubmit"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "antigravity-diff-reminder-stop",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/watcher.mjs\" --event Stop"
+          }
+        ]
+      }
+    ]
+  }
+}

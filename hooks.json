@@ -1,0 +1,53 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/scripts/watcher.mjs",
+          "--event",
+          "PreToolUse",
+          "--format",
+          "agent-plugins"
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/scripts/watcher.mjs",
+          "--event",
+          "PostToolUse",
+          "--format",
+          "agent-plugins"
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/scripts/watcher.mjs",
+          "--event",
+          "UserPromptSubmit",
+          "--format",
+          "agent-plugins"
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/scripts/watcher.mjs",
+          "--event",
+          "Stop",
+          "--format",
+          "agent-plugins"
+        ]
+      }
+    ]
+  }
+}
