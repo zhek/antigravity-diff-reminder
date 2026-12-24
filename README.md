@@ -2,6 +2,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/zhek/antigravity-diff-reminder/blob/main/LICENSE)
 
+**Related diff-reminder plugins:** [OpenCode](https://github.com/zhek/opencode-diff-reminder) · [Codex](https://github.com/zhek/codex-diff-reminder) · [Qwen](https://github.com/zhek/qwen-diff-reminder)
+
 Claude Code-style file change reminders for Google Antigravity: detects manual edits (including external paths) and injects line-numbered diffs into context, so you never have to tell the agent to re-read modified files.
 
 ## Why use it
